@@ -16,6 +16,7 @@ import {
 } from "@/components/affiliateAdmin";
 import { INTEGRATION_LABEL, type IntegrationType } from "@/lib/affiliate";
 import SiteMediaAdmin, { type AdminVideo } from "@/components/SiteMediaAdmin";
+import ImportAdmin from "@/components/ImportAdmin";
 import type { SiteMediaMap } from "@/lib/siteMedia";
 
 export type AdminData = Awaited<ReturnType<typeof getAdminData>>;
@@ -42,6 +43,7 @@ export const ADMIN_NAV: NavItem[] = [
   { key: "reports", label: "Raporlar", icon: <Icon.layers size={16} />, group: "Operasyon" },
   { key: "fraud", label: "Fraud ve Kötüye Kullanım", icon: <Icon.alert size={16} />, group: "Operasyon" },
   { key: "orders", label: "Siparişler", icon: <Icon.receipt size={16} />, group: "Operasyon" },
+  { key: "importBusinesses", label: "İşletme İçe Aktarma", icon: <Icon.upload size={16} />, group: "Operasyon" },
   { key: "settings", label: "Sistem Ayarları", icon: <Icon.settings size={16} />, group: "Operasyon" },
   { key: "audit", label: "Denetim Kayıtları", icon: <Icon.lock size={16} />, group: "Operasyon" },
 ];
@@ -568,6 +570,7 @@ export default function AdminDashboard({ data, lang, currency, section, affiliat
   </Wrap>;
 
   if (section === "siteMedia") return <SiteMediaAdmin media={media} videos={videos} />;
+  if (section === "importBusinesses") return <ImportAdmin />;
 
   if (section === "qr") return <Wrap title="QR etkinliği" desc="Okutma, doğrulamaya gönderme ve doğrulanmış kullanım ayrı olaylardır.">
     <div className="mb-5 grid gap-4 sm:grid-cols-4">

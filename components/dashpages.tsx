@@ -103,7 +103,7 @@ export function AdminDash({ user, data, locale, initial, affiliate, media = {}, 
           bonusRules: ["Damping Bonus kuralları", ""], ads: ["Reklam paketleri", ""], ai: ["AI pazarlama hizmetleri", ""],
           fees: ["Hizmet bedelleri", ""], invoices: ["Faturalar", ""], statement: ["Hesap ekstresi", ""], balances: ["Hesap bakiyeleri", ""], analytics: ["Analitik", ""],
           reports: ["Raporlar", "CSV dışa aktarım · hizmet geliri ile müşteri indirimleri ayrı"],
-          fraud: ["Fraud izleme", ""], settings: ["Sistem ayarları", ""], audit: ["Denetim kayıtları", ""],
+          fraud: ["Fraud izleme", ""], importBusinesses: ["İşletme içe aktarma", "OpenStreetMap · ücretsiz açık veri"], settings: ["Sistem ayarları", ""], audit: ["Denetim kayıtları", ""],
         }}
       />
     </ToastProvider>

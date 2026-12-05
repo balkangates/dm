@@ -213,3 +213,44 @@ h1, h2, h3, h4, .display {
   .scanline, .pulse-ring, .bar-grow, .skeleton, .flow-line, .draw-line { animation: none !important; }
   .hover-lift:hover { transform: none; }
 }
+
+/* ======================= ÇARŞI SAHNESİ (BazaarStreet) ======================= */
+.bz-scene { background: #0e1620; }
+.bz-sky {
+  background:
+    radial-gradient(ellipse 60% 40% at 50% 100%, rgba(255, 190, 110, 0.22), transparent 70%),
+    linear-gradient(to bottom, #0c1522 0%, #1a2a3c 55%, #2a3544 100%);
+}
+.bz-nav { width: 44px; height: 44px; border: 1px solid rgba(255,255,255,.3); border-radius: 3px; font-size: 1.5rem; line-height: 1; color: #fff; background: rgba(255,255,255,.06); }
+.bz-nav:hover { background: rgba(255,255,255,.16); }
+.bz-rail { scrollbar-width: none; padding-inline: 4px; }
+.bz-rail::-webkit-scrollbar { display: none; }
+.bz-front { background: transparent; border: 0; padding: 0; cursor: pointer; transition: transform 260ms; }
+.bz-front:hover, .bz-front:focus-visible { transform: translateY(-6px); }
+.bz-upper {
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0 1px, transparent 1px 14px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.10) 0 1px, transparent 1px 28px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--stone) 88%, #fff), var(--stone));
+  display: flex; justify-content: space-around; align-items: center; padding: 0 14px 14px;
+  border-top: 5px solid color-mix(in srgb, var(--stone) 70%, #000);
+}
+.bz-win { width: 52px; height: 68px; background: linear-gradient(155deg, #3b5568 0%, #14212e 55%, #2b4152 100%); border: 3px solid #1a1a18; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+.bz-sign { background: linear-gradient(to bottom, color-mix(in srgb, var(--sign) 92%, #fff), var(--sign)); border: 2px solid #15110d; box-shadow: 0 0 22px rgba(255, 200, 120, .35), inset 0 1px 0 rgba(255,255,255,.2); }
+.bz-awning {
+  background: repeating-linear-gradient(90deg, var(--aw1) 0 22px, var(--aw2) 22px 44px);
+  clip-path: polygon(0 0, 100% 0, 100% 78%, 96% 100%, 88% 78%, 80% 100%, 72% 78%, 64% 100%, 56% 78%, 48% 100%, 40% 78%, 32% 100%, 24% 78%, 16% 100%, 8% 78%, 4% 100%, 0 78%);
+  filter: drop-shadow(0 6px 5px rgba(0,0,0,.45));
+}
+.bz-ground { background: linear-gradient(to bottom, color-mix(in srgb, var(--stone) 80%, #000), color-mix(in srgb, var(--stone) 94%, #000)); }
+.bz-glass { border: 4px solid #1a1713; background: #0f1a24; box-shadow: inset 0 0 18px rgba(0,0,0,.5); }
+.bz-interior { background: radial-gradient(ellipse at 50% 30%, #ffd9a0 0%, #c98a4a 35%, #4a2f1a 80%); }
+.bz-reflect { background: linear-gradient(120deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 38%, rgba(255,255,255,.08) 62%, transparent); pointer-events: none; }
+.bz-door { border: 4px solid #1a1713; background: #15110d; padding-top: 12px; }
+.bz-door-leaf { position: absolute; inset: 14px 4px 0; background: linear-gradient(to bottom, rgba(255,214,150,.55), rgba(255,170,80,.25)); transform-origin: left center; transition: transform 320ms; }
+.bz-front:hover .bz-door-leaf, .bz-front:focus-visible .bz-door-leaf { transform: perspective(300px) rotateY(-38deg); }
+.bz-plinth { background: #1b1814; }
+.bz-pavement { background: linear-gradient(to bottom, #2c2a27, #3a3732); border-top: 3px solid #4b463e; margin-inline: -1rem; }
+.bz-enter { animation: bzEnter 360ms cubic-bezier(.2,.8,.2,1); }
+@keyframes bzEnter { from { transform: translateY(24px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .bz-enter { animation: none; } .bz-front, .bz-door-leaf { transition: none; } }

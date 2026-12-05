@@ -13,6 +13,7 @@ import {
   bumpOfferImpressions, ensureSeeded, listBusinesses, listCampaignCards, listCategories, listDistricts, listOffers, listVideos, getSiteMedia, listActiveAds,
 } from "@/lib/queries";
 import { HeroBackdrop } from "@/components/SiteMedia";
+import BazaarStreet from "@/components/BazaarStreet";
 import { DEFAULT_COVER } from "@/lib/siteMedia";
 import { makeT } from "@/lib/i18n";
 import { num } from "@/lib/money";
@@ -66,7 +67,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
   return (
     <PublicShell user={session} lang={locale.lang} currency={locale.currency} country={locale.country}>
-      {/* ------------------------------- HERO ------------------------------- */}
+      {isBusiness ? (
       <section className="relative overflow-hidden border-b border-line bg-ink text-white">
         <HeroBackdrop media={media} imageKey={isBusiness ? "home.hero.business" : "home.hero.customer"} />
         <div className="grain absolute inset-0" />
@@ -173,6 +174,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </div>
         </div>
       </section>
+      ) : (
+        <BazaarStreet businesses={businesses} lang={locale.lang} backdropUrl={media["home.hero.customer"]?.url ?? null} />
+      )}
 
       <ModeTicker mode={mode} />
 

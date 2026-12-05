@@ -38,6 +38,8 @@ export const PROTECTED_ROUTES: ReadonlyArray<{ prefix: string; roles: readonly R
   // /hesabim'e düşer; middleware onu ROLE_HOME["business"]=/panel'e geri
   // gönderseydi ERR_TOO_MANY_REDIRECTS döngüsü oluşurdu (FAZ 9 canlı bulgusu).
   { prefix: "/hesabim", roles: ["customer", "business"] },
+  // FAZ 13: puan/hakediş defteri kişiseldir; her rol kendi kazancını görür.
+  { prefix: "/kazanclarim", roles: ["customer", "business", "admin"] },
 ];
 
 /** Oturum açmış kullanıcının görmemesi gereken sayfalar. */

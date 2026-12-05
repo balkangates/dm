@@ -12,6 +12,8 @@ import {
 import {
   bumpOfferImpressions, ensureSeeded, listBusinesses, listCampaignCards, listCategories, listDistricts, listOffers, listVideos, getSiteMedia, listActiveAds,
 } from "@/lib/queries";
+import Arena from "@/components/Arena";
+import { getLeaderboard, listGames, listTasks } from "@/lib/gamification";
 import { HeroBackdrop } from "@/components/SiteMedia";
 import { DEFAULT_COVER } from "@/lib/siteMedia";
 import { makeT } from "@/lib/i18n";
@@ -54,6 +56,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         listCampaignCards({ limit: 24 }), listBusinesses(), listCategories(), listDistricts(), listOffers({ limit: 6 }), listVideos(), listActiveAds(6),
       ]);
   const [campaigns, businesses, categories, districts, offers, videos, ads] = data ?? [[], [], [], [], [], [], []];
+
+  // Oyun/görev/yarışma (FAZ 13): tablo henüz yoksa boş döner, sayfa bozulmaz.
+  const [arenaTasks, arenaGames, arenaLeaders] = isBusiness
+    ? [[], [], []]
+    : await Promise.all([listTasks(user?.id ?? null, user?.district ?? null), listGames(user?.id ?? null), getLeaderboard(5)]);
 
   if (!isBusiness) await bumpOfferImpressions(offers.map((o) => o.id));
   const brands = offers.reduce<Brand[]>((acc, o) => {
@@ -193,6 +200,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           howVideoFile={media["home.how.video"]?.url ?? null}
         />
       )}
+
+      {isBusiness ? null : <Arena tasks={arenaTasks} games={arenaGames} leaders={arenaLeaders} />}
 
       <FinancialBoundary mode={mode} />
     </PublicShell>

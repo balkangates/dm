@@ -12,8 +12,9 @@ import {
 import {
   bumpOfferImpressions, ensureSeeded, listBusinesses, listCampaignCards, listCategories, listDistricts, listOffers, listVideos, getSiteMedia, listActiveAds,
 } from "@/lib/queries";
+import Arena from "@/components/Arena";
+import { getLeaderboard, listGames, listTasks } from "@/lib/gamification";
 import { HeroBackdrop } from "@/components/SiteMedia";
-import BazaarStreet from "@/components/BazaarStreet";
 import { DEFAULT_COVER } from "@/lib/siteMedia";
 import { makeT } from "@/lib/i18n";
 import { num } from "@/lib/money";
@@ -56,6 +57,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       ]);
   const [campaigns, businesses, categories, districts, offers, videos, ads] = data ?? [[], [], [], [], [], [], []];
 
+  // Oyun/görev/yarışma (FAZ 13): tablo henüz yoksa boş döner, sayfa bozulmaz.
+  const [arenaTasks, arenaGames, arenaLeaders] = isBusiness
+    ? [[], [], []]
+    : await Promise.all([listTasks(user?.id ?? null, user?.district ?? null), listGames(user?.id ?? null), getLeaderboard(5)]);
+
   if (!isBusiness) await bumpOfferImpressions(offers.map((o) => o.id));
   const brands = offers.reduce<Brand[]>((acc, o) => {
     const found = acc.find((b) => b.merchant === o.brand);
@@ -67,7 +73,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
   return (
     <PublicShell user={session} lang={locale.lang} currency={locale.currency} country={locale.country}>
-      {isBusiness ? (
+      {/* ------------------------------- HERO ------------------------------- */}
       <section className="relative overflow-hidden border-b border-line bg-ink text-white">
         <HeroBackdrop media={media} imageKey={isBusiness ? "home.hero.business" : "home.hero.customer"} />
         <div className="grain absolute inset-0" />
@@ -174,9 +180,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </div>
         </div>
       </section>
-      ) : (
-        <BazaarStreet businesses={businesses} lang={locale.lang} backdropUrl={media["home.hero.customer"]?.url ?? null} />
-      )}
 
       <ModeTicker mode={mode} />
 
@@ -197,6 +200,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           howVideoFile={media["home.how.video"]?.url ?? null}
         />
       )}
+
+      {isBusiness ? null : <Arena tasks={arenaTasks} games={arenaGames} leaders={arenaLeaders} />}
 
       <FinancialBoundary mode={mode} />
     </PublicShell>

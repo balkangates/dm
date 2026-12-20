@@ -98,6 +98,8 @@ export type OfferCard = {
   networkName: string | null; networkStatus: string | null;
   brand: string; videoUrl: string | null; integrationType: string;
   commissionRatePercent: number | null; cookieDays: number | null;
+  /** Marka insert/katalog görselleri (kaydırılabilir galeri). */
+  insertImages: string[]; discountRate: number | null; couponCode: string | null; businessId: string | null;
 };
 
 /** Online fırsatlar mega menüsü: kategori → markalar. */

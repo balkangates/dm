@@ -7,6 +7,7 @@
  *  * RPC hataları Türkçe mesajla 400 döner (eski jsonError mesajlarıyla aynı metin).
  *  * Finansal değerler istemciden SUNUCUDA sınırırlanır (eski rotalarla aynı).
  */
+import { buildTrackedAffiliateUrl } from "@/lib/affiliateLinkBuilder";
 import { geocodeAddress } from "@/lib/geocode";
 import { decryptKey, encryptKey, generate, isProvider, llmSecretConfigured, LLM_PROVIDERS } from "@/lib/llm";
 import { validCoord, haversineKm } from "@/lib/geodist";
@@ -1773,7 +1774,7 @@ export async function adminAction(user: SessionUserLite, body: Row) {
  * AFFILIATE (/api/affiliate)
  * ================================================================== */
 
-export async function affiliateClick(user: SessionUserLite | null, offerId: string, channel: string) {
+export async function affiliateClick(user: SessionUserLite | null, offerId: string, channel: string, referrer?: string | null) {
   const client = await sb();
   const { data: offer } = await client.from("affiliate_offers").select("*").eq("id", offerId).limit(1).maybeSingle();
   if (!offer) throw new ActionError(404, "Fırsat bulunamadı.");
@@ -1794,6 +1795,7 @@ export async function affiliateClick(user: SessionUserLite | null, offerId: stri
     click_id: clickId,
     channel: String(channel).slice(0, 24),
     confirmed_outbound: false,
+    ...(referrer ? { referrer: referrer.slice(0, 300) } : {}),
   });
   if (error) fail(error);
   await client.rpc("dv_offer_bump", { p_offer_id: offerId });
@@ -1803,15 +1805,20 @@ export async function affiliateClick(user: SessionUserLite | null, offerId: stri
   });
 
   // Çıkış bağlantısı SUNUCUDA üretilir (referral şablonu + click_id).
-  const outbound = buildOutboundUrl({
-    destinationUrl: str(offer.destination_url),
-    trackingUrl: offer.tracking_url ? str(offer.tracking_url) : null,
-    clickParam: offer.click_param ? str(offer.click_param) : null,
-    networkClickParam,
-    clickId,
-    userId: user?.id ?? null,
-    offerId,
-  });
+  // Ağ/fırsat düzeyinde parametre ya da şablon yoksa, alan adına göre parametre seçilir
+  // (Admitad, GelirOrtakları, ReklamAction, Trendyol…); aksi halde click_id + utm_source.
+  const hasExplicitTracking = Boolean(offer.tracking_url || offer.click_param || networkClickParam);
+  const outbound = hasExplicitTracking
+    ? buildOutboundUrl({
+        destinationUrl: str(offer.destination_url),
+        trackingUrl: offer.tracking_url ? str(offer.tracking_url) : null,
+        clickParam: offer.click_param ? str(offer.click_param) : null,
+        networkClickParam,
+        clickId,
+        userId: user?.id ?? null,
+        offerId,
+      })
+    : buildTrackedAffiliateUrl(str(offer.destination_url), clickId);
 
   return Response.json({
     ok: true,

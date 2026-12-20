@@ -1407,6 +1407,10 @@ function toOffer(r: Row) {
     integrationType: nul(r.integration_type) ?? "NETWORK",
     commissionRatePercent: r.commission_rate_percent == null ? null : n(r.commission_rate_percent),
     cookieDays: r.cookie_days == null ? null : n(r.cookie_days),
+    insertImages: Array.isArray(r.insert_images) ? (r.insert_images as unknown[]).filter((x): x is string => typeof x === "string") : [],
+    discountRate: r.discount_rate == null ? null : n(r.discount_rate),
+    couponCode: nul(r.coupon_code),
+    businessId: nul(r.business_id),
   };
 }
 

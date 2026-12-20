@@ -147,20 +147,15 @@ export function navLinksFor(mode: ViewMode, t: ReturnType<typeof makeT>, explici
     return [
       { href: keep("/fiyatlar"), label: t("nav.solutions") },
       { href: anchor("#ai-program"), label: t("nav.ai28") },
-      { href: anchor("#qr-dogrulama"), label: t("nav.qrVerify") },
       { href: keep("/kayit?tip=isletme"), label: t("nav.addBusiness") },
       { href: keep("/islem-akisi"), label: t("nav.flow") },
       { href: keep("/videolar"), label: t("nav.videos") },
     ];
   }
   return [
-    { href: keep("/kampanyalar"), label: t("nav.campaigns") },
+    { href: keep("/"), label: "Kampanya Vitrini" },
     { href: keep("/online-firsatlar"), label: t("nav.online") },
-    { href: keep("/isletmeler"), label: t("nav.businesses") },
-    { href: anchor("#kategoriler"), label: t("nav.categories") },
-    { href: anchor("#nasil-calisir"), label: t("nav.how") },
-    { href: keep("/islem-akisi"), label: t("nav.flow") },
-    { href: keep("/videolar"), label: t("nav.videos") },
+    { href: keep("/kayit?tip=isletme"), label: "Ücretsiz Kampanya Ekle" },
   ];
 }
 
@@ -345,7 +340,6 @@ export function Footer({
               links: [
                 { href: "/kampanyalar", label: t("nav.campaigns") },
                 { href: "/online-firsatlar", label: t("nav.online") },
-                { href: "/qr", label: "QR nasıl çalışır" },
                 { href: "/islem-akisi", label: t("nav.flow") },
                 { href: "/hesabim?s=bonus", label: t("cust.bonus") },
                 { href: "/hesabim?s=referrals", label: t("cust.referrals") },
@@ -387,16 +381,9 @@ export function Footer({
           ))}
         </div>
 
-        <div className="mt-12 rounded-[4px] border border-line bg-canvas p-5">
-          <p className="text-[0.82rem] font-semibold text-ink">Finansal sınır</p>
-          <p className="mt-1.5 max-w-[110ch] text-[0.82rem] leading-relaxed text-muted">
-            DampingVar müşteri ödemesini tahsil etmez, işletmeye aktarmaz, cashback veya nakit iade sunmaz, müşteri
-            cüzdanı oluşturmaz ve işletmeler arasında ortak puan havuzu veya mahsuplaşma yapmaz. Müşteri ürünü ve
-            hizmeti doğrudan işletmeden alır, ödemesini doğrudan işletmeye yapar. DampingVar&apos;ın geliri; reklam,
-            kampanya yönetimi, görünürlük, yönlendirme ve AI pazarlama hizmetleri için işletmelere kestiği ve ayrıca
-            faturalandırdığı hizmet bedelleridir.
-          </p>
-        </div>
+        <p className="mt-12 max-w-[110ch] text-[0.82rem] leading-relaxed text-muted">
+          DampingVar bir marka insert ve kampanya vitrinidir; alışveriş ve ödeme doğrudan ilgili markanın kendi sitesinde gerçekleşir.
+        </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6 text-[0.8rem] text-muted">
           <p>© {new Date().getFullYear()} DampingVar. Tüm hakları saklıdır.</p>

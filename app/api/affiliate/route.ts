@@ -1,4 +1,5 @@
 import { jsonError } from "@/lib/auth-actions";
+import { isHttpUrl } from "@/lib/affiliate";
 import { getSessionUser } from "@/lib/authz";
 import { getAffiliateData, getOfferMenu } from "@/lib/queries";
 import {
@@ -47,8 +48,32 @@ export async function POST(req: Request) {
   }
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** GET /api/affiliate?offer_id=<uuid> → tıklamayı kaydeder, izlenen marka bağlantısına 302 yönlendirir. */
+async function redirectToOffer(req: Request, offerId: string) {
+  const origin = new URL(req.url).origin;
+  const fallback = (reason: string) => Response.redirect(`${origin}/?fırsat=${encodeURIComponent(reason)}`, 302);
+  if (!UUID_RE.test(offerId)) return fallback("gecersiz");
+  const user = await getSessionUser();
+  try {
+    const res = await affiliateClick(user, offerId, "WEB", req.headers.get("referer"));
+    const json = (await res.json()) as { ok?: boolean; destinationUrl?: string };
+    if (!json.ok || !json.destinationUrl || !isHttpUrl(json.destinationUrl)) return fallback("hata");
+    return new Response(null, {
+      status: 302,
+      headers: { location: json.destinationUrl, "cache-control": "no-store", "referrer-policy": "origin" },
+    });
+  } catch (e) {
+    if (e instanceof ActionError) return fallback(e.status === 404 ? "bulunamadi" : "aktif-degil");
+    return fallback("hata");
+  }
+}
+
 export async function GET(req: Request) {
   const url = new URL(req.url);
+  const offerParam = url.searchParams.get("offer_id");
+  if (offerParam) return redirectToOffer(req, offerParam);
   // Herkese açık: "Online Fırsatlar" mega menüsü (kategori → marka). Kısa süreli önbellek.
   if (url.searchParams.get("scope") === "menu") {
     const menu = await getOfferMenu();

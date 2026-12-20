@@ -5,6 +5,8 @@ import { getLocale } from "@/lib/locale";
 import { BusinessDash } from "@/components/dashpages";
 import { PublicShell, type SessionLite } from "@/components/Shell";
 import { Button } from "@/components/ds";
+import BrandInsertForm, { type BrandOfferRow } from "@/components/BrandInsertForm";
+import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
@@ -74,6 +76,31 @@ export default async function PanelPage({
             <Button href="/" variant="secondary">Ana sayfa</Button>
           </div>
         </div>
+      </PublicShell>
+    );
+  }
+
+  // Varsayılan görünüm: tek adımlı ücretsiz kampanya/insert formu.
+  // Gelişmiş işletme paneli bölümleri (?s=...) eskisi gibi çalışmaya devam eder.
+  if (typeof sp.s !== "string" && businessId) {
+    const sb = await createClient();
+    const [{ data: biz }, { data: rows }] = await Promise.all([
+      sb.from("businesses").select("name").eq("id", businessId).maybeSingle(),
+      sb.from("affiliate_offers").select("id, title, status, clicks, discount_rate, ends_at")
+        .eq("business_id", businessId).order("created_at", { ascending: false }).limit(50),
+    ]);
+    const offers: BrandOfferRow[] = (rows ?? []).map((r) => ({
+      id: String(r.id), title: String(r.title), status: String(r.status), clicks: Number(r.clicks ?? 0),
+      discountRate: r.discount_rate == null ? null : Number(r.discount_rate),
+      endsAt: r.ends_at ? String(r.ends_at) : null,
+    }));
+    const session: SessionLite = {
+      id: user.id, name: user.name, email: user.email, role: user.role,
+      businessId: user.businessId, referralCode: user.referralCode,
+    };
+    return (
+      <PublicShell user={session} lang={locale.lang} currency={locale.currency} country={locale.country}>
+        <BrandInsertForm businessId={businessId} brandName={String((biz as { name?: unknown } | null)?.name ?? "Markan")} offers={offers} />
       </PublicShell>
     );
   }
